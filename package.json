@@ -1,0 +1,6 @@
+{
+  "name": "bar10-lsat-coach",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node --test test/*.test.js" }
+}

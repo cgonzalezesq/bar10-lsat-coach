@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Bar10 LSAT Coach</title>
+  <link rel="stylesheet" href="sidepanel.css" />
+</head>
+<body>
+  <header>
+    <div class="brand">BAR<span>10</span> <small>LSAT Coach</small></div>
+    <nav>
+      <button data-tab="coach" class="tab active">Coach</button>
+      <button data-tab="review" class="tab">Review <span id="dueCount" class="pill"></span></button>
+      <button data-tab="settings" class="tab">Settings</button>
+    </nav>
+  </header>
+
+  <main>
+    <section id="tab-coach">
+      <div id="modeBanner" class="banner"></div>
+
+      <label class="step">1. The question</label>
+      <textarea id="raw" rows="7" placeholder="Paste a Logical Reasoning question, or highlight one on any page and right-click → Coach with Bar10."></textarea>
+      <button id="parseBtn" class="secondary">Read question</button>
+
+      <div id="parsed" hidden>
+        <div class="card">
+          <div class="type"><span id="typeLabel"></span></div>
+          <p id="typeMethod" class="muted"></p>
+          <p id="stemText" class="stem"></p>
+          <p id="parseWarn" class="warn" hidden>I couldn't find all five answer choices. You can still work it, but check the paste.</p>
+        </div>
+
+        <label class="step">2. Retrieval Lock: your reasoning first</label>
+        <p class="muted small">Nothing is revealed until you commit your own thinking.</p>
+        <label>Conclusion (or what you must find), in your words</label>
+        <textarea id="conclusion" rows="2"></textarea>
+        <label>Prediction: what the right answer has to do</label>
+        <textarea id="prediction" rows="2"></textarea>
+        <label>Your pick</label>
+        <div id="picks" class="picks"></div>
+        <label>Why your pick works</label>
+        <textarea id="why" rows="2"></textarea>
+        <div id="elims"></div>
+        <label>Official answer, if you have it (optional)</label>
+        <select id="official"><option value="">Not sure</option><option>A</option><option>B</option><option>C</option><option>D</option><option>E</option></select>
+
+        <p id="lockMsg" class="warn small"></p>
+        <div class="row">
+          <button id="hintBtn" disabled>Socratic hint (<span id="hintsLeft">3</span> left)</button>
+          <button id="gradeBtn" class="primary" disabled>Grade my reasoning</button>
+        </div>
+        <ol id="hints" class="hints"></ol>
+
+        <div id="result" hidden>
+          <label class="step">3. Your Retrieval Lock score</label>
+          <div class="card">
+            <div class="verdict"><span id="verdict"></span> <span id="total"></span></div>
+            <table id="rubric"></table>
+            <p id="feedback"></p>
+            <p id="nextQ" class="muted"></p>
+          </div>
+          <label>Mistake DNA</label>
+          <select id="dnaTag"></select>
+          <label>How did it feel?</label>
+          <div class="row">
+            <button class="secondary save" data-outcome="missed">Missed it</button>
+            <button class="secondary save" data-outcome="shaky">Shaky</button>
+            <button class="secondary save" data-outcome="solid">Solid</button>
+          </div>
+          <p id="savedMsg" class="ok small"></p>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-review" hidden>
+      <h3>Due today</h3>
+      <ul id="dueList" class="list"></ul>
+      <h3>Your Mistake DNA</h3>
+      <ul id="dnaList" class="list"></ul>
+      <p class="muted small">Review ladder: 1, 3, 7, 14 and 30 days, then monthly.</p>
+    </section>
+
+    <section id="tab-settings" hidden>
+      <label>Bar10 Coach API address</label>
+      <input id="apiUrl" placeholder="http://localhost:8787" />
+      <label>Access code (from your Bar10 account)</label>
+      <input id="accessToken" type="password" autocomplete="off" />
+      <button id="saveSettings" class="primary">Save</button>
+      <p id="settingsMsg" class="small"></p>
+      <p class="muted small">With no API set, the coach runs in practice mode: built-in Bar10 question stacks and a checklist score, no AI.</p>
+    </section>
+  </main>
+  <script type="module" src="sidepanel.js"></script>
+</body>
+</html>
