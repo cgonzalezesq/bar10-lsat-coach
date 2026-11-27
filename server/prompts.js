@@ -25,7 +25,7 @@ Task: grade the student's reasoning on the Bar10 Retrieval Lock rubric, 25 point
 - precision: is their language exact about scope, strength and the conclusion?
 - retrieval_lock_standard: did they commit a clear conclusion and prediction before choosing?
 Verdict: LOCKED at 85 or more, PARTIAL at 60 to 84, UNLOCKED below 60.
-If their pick is wrong, tag the trap they fell for with one Mistake DNA tag; otherwise dna_tag is null.
+If their pick is wrong, tag the trap they fell for with one Mistake DNA tag; otherwise dna_tag is "None". If you can't tell the correct answer, correct_answer is "Unknown".
 feedback: two to four sentences, specific to their words. Now you may say which answer is correct and why.
 next_question: one Socratic question to carry into their next problem of this type.`;
 
@@ -36,7 +36,7 @@ export const HINT_SCHEMA = {
   additionalProperties: false,
 };
 
-const SCORE = { type: "integer", minimum: 0, maximum: 25 };
+const SCORE = { type: "integer", description: "0 to 25" };
 export const GRADE_SCHEMA = {
   type: "object",
   properties: {
@@ -51,10 +51,10 @@ export const GRADE_SCHEMA = {
       required: ["logical_accuracy", "elimination_reasoning", "precision", "retrieval_lock_standard"],
       additionalProperties: false,
     },
-    correct_answer: { type: ["string", "null"], enum: ["A", "B", "C", "D", "E", null] },
+    correct_answer: { type: "string", enum: ["A", "B", "C", "D", "E", "Unknown"] },
     dna_tag: {
-      type: ["string", "null"],
-      enum: ["Too Strong", "Reversal Error", "Outside Scope", "Scope Creep", "Comparison Flaw", "Too Weak", null],
+      type: "string",
+      enum: ["Too Strong", "Reversal Error", "Outside Scope", "Scope Creep", "Comparison Flaw", "Too Weak", "None"],
     },
     feedback: { type: "string" },
     next_question: { type: "string" },

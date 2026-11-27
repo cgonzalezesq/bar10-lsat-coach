@@ -53,14 +53,14 @@ export function shapeGrade(raw, work, officialAnswer) {
   const clamp = (n) => Math.max(0, Math.min(25, Math.round(Number(n) || 0)));
   const scores = Object.fromEntries(Object.entries(raw.scores).map(([k, v]) => [k, clamp(v)]));
   const total = Object.values(scores).reduce((a, b) => a + b, 0);
-  const key = officialAnswer || raw.correct_answer;
+  const key = officialAnswer || (raw.correct_answer === "Unknown" ? null : raw.correct_answer);
   return {
     scores,
     total,
     verdict: verdictFor(total),
     correct: key && work?.pick ? key === work.pick : null,
     correct_answer: key || null,
-    dna_tag: raw.dna_tag,
+    dna_tag: raw.dna_tag === "None" ? null : raw.dna_tag,
     feedback: raw.feedback,
     next_question: raw.next_question,
   };
