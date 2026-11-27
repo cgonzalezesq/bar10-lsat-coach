@@ -39,7 +39,14 @@ export function buildGradeRequest({ question, type, work, official_answer }) {
 }
 
 export async function callClaude(client, params) {
-  const msg = await client.beta.messages.create(params);
+  let msg;
+  try {
+    msg = await client.beta.messages.create(params);
+  } catch (e) {
+    // Never pass the upstream error (or its status) through to students.
+    console.error("[bar10] Claude API error:", e.status || "", e.message);
+    throw httpError(e.status === 429 ? 503 : 502, "The coach is unavailable right now. Practice mode still works.");
+  }
   if (msg.stop_reason === "refusal") throw httpError(422, "The coach could not work this question. Try rephrasing the paste.");
   const text = msg.content.filter((b) => b.type === "text").map((b) => b.text).join("");
   try {

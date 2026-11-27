@@ -73,6 +73,12 @@ test("API returns hints, grades, health, and handles refusals and bad input", as
     const opt = await fetch(base + "/v1/grade", { method: "OPTIONS", headers: { origin: "chrome-extension://abc" } });
     assert.equal(opt.headers.get("access-control-allow-origin"), "chrome-extension://abc");
   });
+  const broken = { beta: { messages: { create: async () => { throw Object.assign(new Error("invalid x-api-key"), { status: 401 }); } } } };
+  await withServer(createApp({ client: broken, tokens: ["good"] }), async (base) => {
+    const r = await post(base, "/v1/hint", body);
+    assert.equal(r.status, 502);
+    assert.doesNotMatch((await r.json()).error, /x-api-key/);
+  });
   await withServer(createApp({ client: fakeClient({}, "refusal"), tokens: ["good"] }), async (base) => {
     assert.equal((await post(base, "/v1/hint", body)).status, 422);
   });
