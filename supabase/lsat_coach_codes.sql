@@ -7,7 +7,7 @@
 
 create table if not exists public.lsat_coach_codes (
   code              text primary key default ('bar10-' || substr(replace(gen_random_uuid()::text, '-', ''), 1, 8)),
-  email             text not null,
+  email             text,                             -- blank is fine for a hand-made pilot code
   active            boolean not null default true,
   source            text not null default 'manual',   -- 'manual' or 'stripe'
   stripe_session_id text unique,                       -- one code per Stripe checkout
