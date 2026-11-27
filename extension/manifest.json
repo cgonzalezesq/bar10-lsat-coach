@@ -4,7 +4,7 @@
   "version": "0.1.0",
   "description": "Bar10 Prep's Logical Reasoning coach: Retrieval Lock first, Socratic hints, graded reasoning, and a Mistake DNA review queue.",
   "permissions": ["storage", "contextMenus", "sidePanel"],
-  "host_permissions": ["http://localhost:8787/*"],
+  "host_permissions": ["https://bar10-lsat-coach.vercel.app/*", "http://localhost:8787/*"],
   "optional_host_permissions": ["https://*/*"],
   "background": { "service_worker": "background.js", "type": "module" },
   "side_panel": { "default_path": "sidepanel.html" },

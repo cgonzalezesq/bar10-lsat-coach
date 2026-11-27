@@ -43,11 +43,19 @@ For a hosted API, add its `https://` origin in Settings; the extension asks Chro
 
 ## Host it on Vercel
 
-`server/` is ready to deploy as its own Vercel project (no build step):
+The coach is live as the Vercel project **bar10-lsat-coach** at `https://bar10-lsat-coach.vercel.app`
+(health check: `/health`). The extension uses that address by default (`extension/config.js`, and the
+origin is in `host_permissions`).
 
-1. In Vercel, import the GitHub repo and set **Root Directory** to `server`.
-2. Add environment variables `ANTHROPIC_API_KEY` (Bar10's key) and `BAR10_ACCESS_TOKENS`.
-3. Deploy. The API answers at `https://<project>.vercel.app/health`, `/v1/hint` and `/v1/grade`.
+It was deployed from the files in `server/`, because Vercel's GitHub app can't see this repo yet. So a
+push here does not redeploy it; redeploy from Vercel or connect the repo there (Root Directory `server`).
+
+Environment variables (Settings > Environment Variables, Production):
+
+- `ANTHROPIC_API_KEY`: Bar10's Claude API key. Mark it **Sensitive**.
+- `BAR10_ACCESS_TOKENS`: comma-separated access codes, one per student. Until this is set, every coaching request is refused.
+
+Redeploy after changing either, because Vercel only applies them to new deployments.
 
 `api/health.js`, `api/v1/hint.js` and `api/v1/grade.js` wrap the same handler as `server.js`, and
 `vercel.json` maps the public paths to them. The hourly limit is kept per warm instance, which is
