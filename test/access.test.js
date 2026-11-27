@@ -77,6 +77,15 @@ test("Supabase REST client: queries and inserts with the service key", async () 
   assert.equal(JSON.parse(calls.at(-1).init.body).stripe_session_id, "cs_1");
 });
 
+test("Supabase REST client: new-style secret keys go in the apikey header only", async () => {
+  const calls = [];
+  const fetchImpl = async (url, init = {}) => { calls.push(init); return new Response(JSON.stringify([{ active: false }])); };
+  const s = supabaseStore({ url: "https://p.supabase.co", serviceKey: "sb_secret_abc", fetchImpl });
+  assert.equal(await s.isActive("bar10-x"), false);
+  assert.equal(calls[0].headers.apikey, "sb_secret_abc");
+  assert.equal(calls[0].headers.authorization, undefined);
+});
+
 // Fake Stripe + email provider.
 function fakeNet(event) {
   const sent = [];

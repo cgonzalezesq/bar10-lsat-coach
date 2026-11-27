@@ -21,7 +21,10 @@ export function generateCode(prefix = "bar10") {
 // Minimal Supabase REST client: only what the coach needs.
 export function supabaseStore({ url, serviceKey, fetchImpl = fetch, table = "lsat_coach_codes" }) {
   const base = `${url.replace(/\/$/, "")}/rest/v1/${table}`;
-  const headers = { apikey: serviceKey, authorization: `Bearer ${serviceKey}`, "content-type": "application/json" };
+  // New-style keys (sb_secret_...) are not JWTs: Supabase wants them in the
+  // apikey header only. Legacy service_role JWTs also go in Authorization.
+  const headers = { apikey: serviceKey, "content-type": "application/json" };
+  if (!serviceKey.startsWith("sb_")) headers.authorization = `Bearer ${serviceKey}`;
 
   return {
     async isActive(code) {
