@@ -1,9 +1,26 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "rewrites": [
-    { "source": "/health", "destination": "/api/health" },
-    { "source": "/v1/hint", "destination": "/api/v1/hint" },
-    { "source": "/v1/grade", "destination": "/api/v1/grade" }
+    {
+      "source": "/health",
+      "destination": "/api/health"
+    },
+    {
+      "source": "/v1/hint",
+      "destination": "/api/v1/hint"
+    },
+    {
+      "source": "/v1/grade",
+      "destination": "/api/v1/grade"
+    },
+    {
+      "source": "/v1/stripe-webhook",
+      "destination": "/api/v1/stripe-webhook"
+    }
   ],
-  "functions": { "api/**/*.js": { "maxDuration": 60 } }
+  "functions": {
+    "api/**/*.js": {
+      "maxDuration": 60
+    }
+  }
 }

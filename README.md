@@ -32,11 +32,15 @@ Then in the side panel's **Settings**, enter `http://localhost:8787` and one acc
 | Env var | What it does |
 |---|---|
 | `ANTHROPIC_API_KEY` | Claude API key. Lives only on the server, never in the extension. |
-| `BAR10_ACCESS_TOKENS` | Comma-separated access codes. Placeholder for paid access (Kajabi or Stripe). |
+| `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | Where student access codes live (table `lsat_coach_codes`). Mark the key **Sensitive**. |
+| `BAR10_ACCESS_TOKENS` | Comma-separated access codes, used only when Supabase isn't set. |
+| `STRIPE_SECRET_KEY` | A restricted Stripe key that can read Events, to confirm purchases. |
+| `STRIPE_COACH_PAYMENT_LINKS` | Payment Link ids (`plink_...`) that sell the coach. Other Bar10 sales never issue codes. |
+| `RESEND_API_KEY`, `CODE_EMAIL_FROM` | To email the code. Without them the code is saved in Supabase but not sent. |
 | `RATE_LIMIT_PER_HOUR` | Per-code limit, default 60. |
 | `PORT` | Default 8787. |
 
-Endpoints: `GET /health`, `POST /v1/hint`, `POST /v1/grade`. Model `claude-opus-5-5` with structured
+Endpoints: `GET /health`, `POST /v1/hint`, `POST /v1/grade`, `POST /v1/stripe-webhook`. Model `claude-opus-5-5` with structured
 JSON output, low effort for hints and medium for grading.
 
 For a hosted API, add its `https://` origin in Settings; the extension asks Chrome for permission to reach it.
@@ -60,6 +64,17 @@ Redeploy after changing either, because Vercel only applies them to new deployme
 `api/health.js`, `api/v1/hint.js` and `api/v1/grade.js` wrap the same handler as `server.js`, and
 `vercel.json` maps the public paths to them. The hourly limit is kept per warm instance, which is
 fine for a pilot; move it to a shared store (for example Upstash Redis) before a wide launch.
+
+## Student access codes
+
+Codes live in the Supabase table `lsat_coach_codes` (create it with `supabase/lsat_coach_codes.sql`).
+
+- **Paid students:** in Stripe, add a webhook to `https://bar10-lsat-coach.vercel.app/v1/stripe-webhook`
+  for `checkout.session.completed`. When someone buys through a Payment Link listed in
+  `STRIPE_COACH_PAYMENT_LINKS`, the coach confirms the event with Stripe, saves one code for that
+  checkout and emails it to the buyer. A retried webhook never makes a second code.
+- **By hand:** in Supabase's table editor, insert a row with just the student's email. The code fills itself in.
+- **Turn a code off:** set `active` to false. It stops working within a minute, with no restart.
 
 ## Store screenshots
 

@@ -101,6 +101,11 @@ test("Vercel-style call: pre-parsed body and a named route", async () => {
 
 test("access codes and limit come from the environment", async () => {
   const { optionsFromEnv } = await import("../server/server.js");
-  assert.deepEqual(optionsFromEnv({ BAR10_ACCESS_TOKENS: " a, b ,," }), { tokens: ["a", "b"], ratePerHour: 60 });
+  const o = optionsFromEnv({ BAR10_ACCESS_TOKENS: " a, b ,," });
+  assert.deepEqual(o.tokens, ["a", "b"]);
+  assert.equal(o.ratePerHour, 60);
+  assert.equal(o.store, null);
   assert.equal(optionsFromEnv({ RATE_LIMIT_PER_HOUR: "5" }).ratePerHour, 5);
+  assert.ok(optionsFromEnv({ SUPABASE_URL: "https://x.supabase.co", SUPABASE_SERVICE_ROLE_KEY: "k" }).store);
+  assert.deepEqual(optionsFromEnv({ STRIPE_COACH_PAYMENT_LINKS: "plink_1, plink_2" }).issue.paymentLinks, ["plink_1", "plink_2"]);
 });

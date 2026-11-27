@@ -3,11 +3,15 @@
 //
 // Env:
 //   ANTHROPIC_API_KEY    Claude API key (required for real coaching)
-//   BAR10_ACCESS_TOKENS  comma-separated student access codes (placeholder for paid access)
+//   SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY  where student access codes live (see access.js)
+//   BAR10_ACCESS_TOKENS  comma-separated access codes, used only when Supabase isn't set
+//   STRIPE_SECRET_KEY, STRIPE_COACH_PAYMENT_LINKS, RESEND_API_KEY, CODE_EMAIL_FROM  (see issue.js)
 //   PORT                 default 8787
 //   RATE_LIMIT_PER_HOUR  per access code, default 60
 import http from "node:http";
 import { pathToFileURL } from "node:url";
+import { accessChecker, supabaseStore } from "./access.js";
+import { handleStripeEvent, issueOptionsFromEnv } from "./issue.js";
 import { verdictFor, MODEL, HINT_SYSTEM, GRADE_SYSTEM, HINT_SCHEMA, GRADE_SCHEMA, questionBlock, workBlock } from "./prompts.js";
 
 const MAX_BODY = 64 * 1024;
@@ -82,13 +86,13 @@ function httpError(status, message) {
   return Object.assign(new Error(message), { status });
 }
 
-export function createHandler({ client, tokens = [], ratePerHour = 60, now = () => Date.now() }) {
+export function createHandler({ client, tokens = [], ratePerHour = 60, now = () => Date.now(), store = null, issue = {}, fetchImpl = fetch }) {
   const usage = new Map(); // token -> [timestamps]
-  const allowed = new Set(tokens.filter(Boolean));
+  const isAllowed = accessChecker({ store, tokens, now });
 
-  function checkAccess(req) {
+  async function checkAccess(req) {
     const token = (req.headers.authorization || "").replace(/^Bearer\s+/i, "").trim();
-    if (!allowed.size || !allowed.has(token)) throw httpError(401, "That access code isn't active. Check your Bar10 account.");
+    if (!(await isAllowed(token))) throw httpError(401, "That access code isn't active. Check your Bar10 account.");
     const hourAgo = now() - 3_600_000;
     const hits = (usage.get(token) || []).filter((t) => t > hourAgo);
     if (hits.length >= ratePerHour) throw httpError(429, "You've hit this hour's coaching limit. Take a break and come back.");
@@ -99,7 +103,8 @@ export function createHandler({ client, tokens = [], ratePerHour = 60, now = () 
   async function handle(method, path, headers, body) {
     if (method === "GET" && path === "/health") return { status: 200, json: { ok: true, model: MODEL } };
     if (method !== "POST") return { status: 404, json: { error: "Not found" } };
-    checkAccess({ headers });
+    if (path === "/v1/stripe-webhook") return handleStripeEvent(body, { store, fetchImpl, ...issue });
+    await checkAccess({ headers });
     if (!validQuestion(body)) throw httpError(400, "Send a question, its type and the student's work.");
     if (path === "/v1/hint") {
       const r = await callClaude(client, buildHintRequest(body));
@@ -155,9 +160,14 @@ export function createApp(opts) {
 }
 
 export function optionsFromEnv(env = process.env) {
+  const store = env.SUPABASE_URL && env.SUPABASE_SERVICE_ROLE_KEY
+    ? supabaseStore({ url: env.SUPABASE_URL, serviceKey: env.SUPABASE_SERVICE_ROLE_KEY })
+    : null;
   return {
     tokens: (env.BAR10_ACCESS_TOKENS || "").split(",").map((s) => s.trim()).filter(Boolean),
     ratePerHour: Number(env.RATE_LIMIT_PER_HOUR || 60),
+    store,
+    issue: issueOptionsFromEnv(env),
   };
 }
 
@@ -166,7 +176,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] || "").href) {
   const port = Number(process.env.PORT || 8787);
   const opts = optionsFromEnv();
   if (!process.env.ANTHROPIC_API_KEY) console.warn("[bar10] ANTHROPIC_API_KEY is not set; coaching calls will fail.");
-  if (!opts.tokens.length) console.warn("[bar10] BAR10_ACCESS_TOKENS is empty; every request will be refused.");
+  if (!opts.store && !opts.tokens.length) console.warn("[bar10] No Supabase and no BAR10_ACCESS_TOKENS; every request will be refused.");
   createApp({ client: new Anthropic(), ...opts })
     .listen(port, () => console.log(`[bar10] Coach API on http://localhost:${port}`));
 }
