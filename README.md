@@ -41,6 +41,18 @@ JSON output, low effort for hints and medium for grading.
 
 For a hosted API, add its `https://` origin in Settings; the extension asks Chrome for permission to reach it.
 
+## Host it on Vercel
+
+`server/` is ready to deploy as its own Vercel project (no build step):
+
+1. In Vercel, import the GitHub repo and set **Root Directory** to `server`.
+2. Add environment variables `ANTHROPIC_API_KEY` (Bar10's key) and `BAR10_ACCESS_TOKENS`.
+3. Deploy. The API answers at `https://<project>.vercel.app/health`, `/v1/hint` and `/v1/grade`.
+
+`api/health.js`, `api/v1/hint.js` and `api/v1/grade.js` wrap the same handler as `server.js`, and
+`vercel.json` maps the public paths to them. The hourly limit is kept per warm instance, which is
+fine for a pilot; move it to a shared store (for example Upstash Redis) before a wide launch.
+
 ## Tests
 
 ```

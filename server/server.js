@@ -8,8 +8,7 @@
 //   RATE_LIMIT_PER_HOUR  per access code, default 60
 import http from "node:http";
 import { pathToFileURL } from "node:url";
-import { MODEL, HINT_SYSTEM, GRADE_SYSTEM, HINT_SCHEMA, GRADE_SCHEMA, questionBlock, workBlock } from "./prompts.js";
-import { verdictFor } from "../extension/lib/demo.js";
+import { verdictFor, MODEL, HINT_SYSTEM, GRADE_SYSTEM, HINT_SCHEMA, GRADE_SCHEMA, questionBlock, workBlock } from "./prompts.js";
 
 const MAX_BODY = 64 * 1024;
 
@@ -83,7 +82,7 @@ function httpError(status, message) {
   return Object.assign(new Error(message), { status });
 }
 
-export function createApp({ client, tokens = [], ratePerHour = 60, now = () => Date.now() }) {
+export function createHandler({ client, tokens = [], ratePerHour = 60, now = () => Date.now() }) {
   const usage = new Map(); // token -> [timestamps]
   const allowed = new Set(tokens.filter(Boolean));
 
@@ -113,7 +112,9 @@ export function createApp({ client, tokens = [], ratePerHour = 60, now = () => D
     return { status: 404, json: { error: "Not found" } };
   }
 
-  return http.createServer(async (req, res) => {
+  // Works with a plain Node request, and with Vercel's, which may already
+  // have parsed the body. `route` lets a hosting file name its endpoint.
+  return async (req, res, route) => {
     const origin = req.headers.origin || "";
     if (origin.startsWith("chrome-extension://")) {
       res.setHeader("access-control-allow-origin", origin);
@@ -122,29 +123,50 @@ export function createApp({ client, tokens = [], ratePerHour = 60, now = () => D
     }
     if (req.method === "OPTIONS") { res.writeHead(204).end(); return; }
     try {
-      let raw = "";
-      for await (const chunk of req) {
-        raw += chunk;
-        if (raw.length > MAX_BODY) throw httpError(413, "That question is too long.");
+      let body = {};
+      if (req.method === "GET" || req.method === "HEAD") {
+        body = {};
+      } else if ("body" in req && req.body !== undefined) {
+        body = typeof req.body === "string" ? JSON.parse(req.body || "{}") : req.body || {};
+        if (JSON.stringify(body).length > MAX_BODY) throw httpError(413, "That question is too long.");
+      } else {
+        let raw = "";
+        for await (const chunk of req) {
+          raw += chunk;
+          if (raw.length > MAX_BODY) throw httpError(413, "That question is too long.");
+        }
+        body = raw ? JSON.parse(raw) : {};
       }
-      const body = raw ? JSON.parse(raw) : {};
-      const out = await handle(req.method, new URL(req.url, "http://x").pathname, req.headers, body);
+      const path = route || new URL(req.url, "http://x").pathname;
+      const out = await handle(req.method, path, req.headers, body);
       res.writeHead(out.status, { "content-type": "application/json" }).end(JSON.stringify(out.json));
     } catch (e) {
       const status = e.status || (e instanceof SyntaxError ? 400 : 500);
-      if (status >= 500) console.error("[bar10]", e);
+      if (status === 500) console.error("[bar10]", e);
       res.writeHead(status, { "content-type": "application/json" })
         .end(JSON.stringify({ error: status === 500 ? "Something went wrong on our side." : e.message }));
     }
-  });
+  };
+}
+
+export function createApp(opts) {
+  const handler = createHandler(opts);
+  return http.createServer((req, res) => handler(req, res));
+}
+
+export function optionsFromEnv(env = process.env) {
+  return {
+    tokens: (env.BAR10_ACCESS_TOKENS || "").split(",").map((s) => s.trim()).filter(Boolean),
+    ratePerHour: Number(env.RATE_LIMIT_PER_HOUR || 60),
+  };
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] || "").href) {
   const { default: Anthropic } = await import("@anthropic-ai/sdk");
   const port = Number(process.env.PORT || 8787);
-  const tokens = (process.env.BAR10_ACCESS_TOKENS || "").split(",").map((s) => s.trim());
+  const opts = optionsFromEnv();
   if (!process.env.ANTHROPIC_API_KEY) console.warn("[bar10] ANTHROPIC_API_KEY is not set; coaching calls will fail.");
-  if (!tokens.filter(Boolean).length) console.warn("[bar10] BAR10_ACCESS_TOKENS is empty; every request will be refused.");
-  createApp({ client: new Anthropic(), tokens, ratePerHour: Number(process.env.RATE_LIMIT_PER_HOUR || 60) })
+  if (!opts.tokens.length) console.warn("[bar10] BAR10_ACCESS_TOKENS is empty; every request will be refused.");
+  createApp({ client: new Anthropic(), ...opts })
     .listen(port, () => console.log(`[bar10] Coach API on http://localhost:${port}`));
 }

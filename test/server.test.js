@@ -83,3 +83,24 @@ test("API returns hints, grades, health, and handles refusals and bad input", as
     assert.equal((await post(base, "/v1/hint", body)).status, 422);
   });
 });
+
+test("Vercel-style call: pre-parsed body and a named route", async () => {
+  const { createHandler } = await import("../server/server.js");
+  const handler = createHandler({ client: fakeClient({ hint: "Which premise carries the most weight?" }), tokens: ["good"] });
+  const out = {};
+  const res = {
+    headers: {},
+    setHeader(k, v) { this.headers[k] = v; },
+    writeHead(status, h) { out.status = status; return this; },
+    end(b) { out.body = b; return this; },
+  };
+  await handler({ method: "POST", url: "/api/v1/hint", headers: { authorization: "Bearer good" }, body }, res, "/v1/hint");
+  assert.equal(out.status, 200);
+  assert.match(JSON.parse(out.body).hint, /premise/);
+});
+
+test("access codes and limit come from the environment", async () => {
+  const { optionsFromEnv } = await import("../server/server.js");
+  assert.deepEqual(optionsFromEnv({ BAR10_ACCESS_TOKENS: " a, b ,," }), { tokens: ["a", "b"], ratePerHour: 60 });
+  assert.equal(optionsFromEnv({ RATE_LIMIT_PER_HOUR: "5" }).ratePerHour, 5);
+});

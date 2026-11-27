@@ -2,6 +2,14 @@
 
 export const MODEL = "claude-opus-5-5";
 
+// Retrieval Lock verdicts. 85 and 60 are starting guesses to tune with students.
+// Keep in step with extension/lib/demo.js.
+export function verdictFor(total) {
+  if (total >= 85) return "LOCKED";
+  if (total >= 60) return "PARTIAL";
+  return "UNLOCKED";
+}
+
 const VOICE = `You are the Bar10 LSAT Coach, the study voice of Bar10 Prep ("The Law Professor").
 You coach Logical Reasoning only. Logic Games is no longer on the LSAT; never bring it up.
 You teach the Bar10 way:
