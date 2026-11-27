@@ -3,6 +3,7 @@ import { classifyStem } from "./lib/classifier.js";
 import { nextReview, dueItems } from "./lib/srs.js";
 import { DNA_TAGS, dnaStats } from "./lib/dna.js";
 import { getHint, gradeWork } from "./lib/api.js";
+import { DEFAULT_API_URL } from "./config.js";
 
 const $ = (id) => document.getElementById(id);
 const LETTERS = ["A", "B", "C", "D", "E"];
@@ -20,8 +21,8 @@ document.querySelectorAll(".tab").forEach((b) =>
 
 // Mode banner
 async function renderMode() {
-  const { apiUrl } = await chrome.storage.local.get("apiUrl");
-  $("modeBanner").textContent = apiUrl
+  const { apiUrl, accessToken } = await chrome.storage.local.get(["apiUrl", "accessToken"]);
+  $("modeBanner").textContent = (apiUrl || DEFAULT_API_URL) && accessToken
     ? "Bar10 Coach is on. Hints and grades come from the Bar10 Coach API."
     : "Practice mode: built-in Bar10 question stacks and a checklist score, no AI. Add your access code in Settings for full coaching.";
 }
@@ -239,7 +240,7 @@ async function renderReview() {
 // Settings
 async function loadSettings() {
   const { apiUrl = "", accessToken = "" } = await chrome.storage.local.get(["apiUrl", "accessToken"]);
-  $("apiUrl").value = apiUrl;
+  $("apiUrl").value = apiUrl || DEFAULT_API_URL;
   $("accessToken").value = accessToken;
 }
 $("saveSettings").addEventListener("click", async () => {

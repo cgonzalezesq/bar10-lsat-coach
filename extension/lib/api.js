@@ -1,10 +1,11 @@
 // Talks to the Bar10 Coach API. Falls back to offline practice mode when the
 // API is not configured or cannot be reached.
 import { demoGrade, demoHint } from "./demo.js";
+import { DEFAULT_API_URL } from "../config.js";
 
 async function settings() {
   const { apiUrl = "", accessToken = "" } = await chrome.storage.local.get(["apiUrl", "accessToken"]);
-  return { apiUrl: apiUrl.replace(/\/+$/, ""), accessToken };
+  return { apiUrl: (apiUrl || DEFAULT_API_URL).replace(/\/+$/, ""), accessToken };
 }
 
 async function post(path, body) {

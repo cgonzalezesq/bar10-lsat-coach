@@ -1,0 +1,7 @@
+Every bakery on Elm Street that opened before 2020 still uses a wood oven. Rosa's Bakery is on Elm Street and still uses a wood oven. Therefore, Rosa's Bakery opened before 2020.
+The reasoning in the argument is most vulnerable to criticism on the grounds that the argument
+(A) relies on a source that has a reason to exaggerate
+(B) takes a condition sufficient for using a wood oven to be one that is necessary for it
+(C) treats a necessary condition as if it were sufficient
+(D) generalizes from too small a sample of bakeries
+(E) fails to consider bakeries on other streets

@@ -53,6 +53,16 @@ For a hosted API, add its `https://` origin in Settings; the extension asks Chro
 `vercel.json` maps the public paths to them. The hourly limit is kept per warm instance, which is
 fine for a pilot; move it to a shared store (for example Upstash Redis) before a wide launch.
 
+## Store screenshots
+
+The Chrome Web Store wants 1 to 5 screenshots at 1280 x 800. With the extension loaded:
+
+1. Set the Chrome window to about 1280 x 800 and open the side panel next to a plain page.
+2. Paste `store/sample-question.txt` (an original Bar10 item, not an official LSAT question) and click **Read question**.
+3. Capture: the question typed with its method; the Retrieval Lock fields filled in; a hint; the grade; the Review tab.
+
+`store/privacy-policy.html` is the privacy policy page to publish on bar10prep.com.
+
 ## Tests
 
 ```
