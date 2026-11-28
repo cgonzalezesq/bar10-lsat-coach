@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Bar10 Coach API: holds the Claude key and prompts for the Bar10 LSAT Coach extension.",
+  "description": "Bar10 Coach API: holds the Claude key and prompts for the Bar10 Wrong Answer Journal extension.",
   "main": "server.js",
   "scripts": { "start": "node server.js" },
   "engines": { "node": ">=20" },

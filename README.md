@@ -1,9 +1,9 @@
-# Bar10 LSAT Coach
+# Bar10 Wrong Answer Journal
 
 A Chrome extension that coaches LSAT Logical Reasoning the Bar10 way, plus the small
-Bar10 Coach API that holds the Claude key. Spec: "Bar10 LSAT Coach extension spec" (Claude Doc).
+Bar10 Coach API that holds the Claude key. Spec: "Bar10 Wrong Answer Journal extension spec" (Claude Doc).
 
-**Flow:** capture a question (paste, or highlight it and right-click **Coach with Bar10**) →
+**Flow:** capture a question (paste, or highlight it and right-click **Add to Wrong Answer Journal**) →
 the question type is named with its method → **Retrieval Lock**: the student writes the conclusion,
 a prediction, a pick, why it works and why each other choice is out → up to 3 **Socratic hints** →
 **grade** on the 4 × 25 Retrieval Lock rubric (LOCKED 85+, PARTIAL 60 to 84, UNLOCKED below 60) →

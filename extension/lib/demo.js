@@ -127,7 +127,7 @@ export function demoGrade({ work, officialAnswer }) {
     dna_tag: null,
     feedback: missed
       ? `You picked ${w.pick}; the key says ${officialAnswer}. Write one line on what ${officialAnswer} does that ${w.pick} does not.`
-      : "Practice-mode checklist score. Connect Bar10 Coach for a full read of your reasoning.",
+      : "Practice-mode checklist score. Add your access code for a full read of your reasoning.",
     next_question: "What would you tell yourself to look for the next time you see this question type?",
   };
 }

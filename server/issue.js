@@ -1,4 +1,4 @@
-// Issues a student access code when someone pays for the LSAT Coach.
+// Issues a student access code when someone pays for the Wrong Answer Journal.
 //
 // Stripe calls POST /v1/stripe-webhook on "checkout.session.completed". The coach
 // doesn't trust the posted body: it takes only the event id and fetches that
@@ -32,15 +32,15 @@ export function isCoachPurchase(session, paymentLinks) {
 
 export function codeEmail(code) {
   return {
-    subject: "Your Bar10 LSAT Coach access code",
-    text: `Thanks for joining the Bar10 LSAT Coach.
+    subject: "Your Bar10 Wrong Answer Journal access code",
+    text: `Thanks for joining the Bar10 Wrong Answer Journal.
 
 Your access code: ${code}
 
 To start:
-1. Install the Bar10 LSAT Coach extension in Chrome.
+1. Install the Bar10 Wrong Answer Journal extension in Chrome.
 2. Open it, go to Settings, and paste your code.
-3. Highlight any Logical Reasoning question, right-click, and choose "Coach with Bar10".
+3. Highlight any Logical Reasoning question, right-click, and choose "Add to Wrong Answer Journal".
 
 Keep this code to yourself. It's tied to your account.
 

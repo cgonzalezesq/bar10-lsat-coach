@@ -1,4 +1,4 @@
--- Bar10 LSAT Coach: student access codes.
+-- Bar10 Wrong Answer Journal: student access codes.
 -- One row per student. The coach reads this table with the service role key,
 -- so row level security is on with no policies: nobody else can read it.
 --

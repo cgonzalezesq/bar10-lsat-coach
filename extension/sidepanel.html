@@ -2,12 +2,12 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <title>Bar10 LSAT Coach</title>
+  <title>Bar10 Wrong Answer Journal</title>
   <link rel="stylesheet" href="sidepanel.css" />
 </head>
 <body>
   <header>
-    <div class="brand">BAR<span>10</span> <small>LSAT Coach</small></div>
+    <div class="brand">BAR<span>10</span> <small>Wrong Answer Journal</small></div>
     <nav>
       <button data-tab="coach" class="tab active">Coach</button>
       <button data-tab="review" class="tab">Review <span id="dueCount" class="pill"></span></button>
@@ -20,7 +20,7 @@
       <div id="modeBanner" class="banner"></div>
 
       <label class="step">1. The question</label>
-      <textarea id="raw" rows="7" placeholder="Paste a Logical Reasoning question, or highlight one on any page and right-click → Coach with Bar10."></textarea>
+      <textarea id="raw" rows="7" placeholder="Paste a Logical Reasoning question, or highlight one on any page and right-click → Add to Wrong Answer Journal."></textarea>
       <button id="parseBtn" class="secondary">Read question</button>
 
       <div id="parsed" hidden>
@@ -82,7 +82,7 @@
     </section>
 
     <section id="tab-settings" hidden>
-      <label>Bar10 Coach API address</label>
+      <label>Bar10 Journal server address</label>
       <input id="apiUrl" placeholder="http://localhost:8787" />
       <label>Access code (from your Bar10 account)</label>
       <input id="accessToken" type="password" autocomplete="off" />

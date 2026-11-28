@@ -23,7 +23,7 @@ document.querySelectorAll(".tab").forEach((b) =>
 async function renderMode() {
   const { apiUrl, accessToken } = await chrome.storage.local.get(["apiUrl", "accessToken"]);
   $("modeBanner").textContent = (apiUrl || DEFAULT_API_URL) && accessToken
-    ? "Bar10 Coach is on. Hints and grades come from the Bar10 Coach API."
+    ? "Your Wrong Answer Journal is on. Hints and grades come from the Bar10 server."
     : "Practice mode: built-in Bar10 question stacks and a checklist score, no AI. Add your access code in Settings for full coaching.";
 }
 
@@ -259,7 +259,7 @@ $("saveSettings").addEventListener("click", async () => {
   if (apiUrl) {
     try {
       const r = await fetch(`${apiUrl}/health`);
-      msg = r.ok ? "Saved. Bar10 Coach is reachable." : `Saved, but the API answered ${r.status}.`;
+      msg = r.ok ? "Saved. The Bar10 server is reachable." : `Saved, but the API answered ${r.status}.`;
     } catch { msg = "Saved, but the API could not be reached. Practice mode will be used until it can."; }
   }
   $("settingsMsg").textContent = msg;
