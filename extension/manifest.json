@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Bar10 Wrong Answer Journal",
   "version": "0.2.0",
-  "description": "Bar10 Prep's Wrong Answer Journal for LSAT Logical Reasoning: log every miss, get Socratic coaching, and see your weak question types.",
+  "description": "Bar10 Prep's Wrong Answer Journal for LSAT Logical Reasoning: log every miss, get Socratic coaching, see your weak question types.",
   "permissions": ["storage", "contextMenus", "sidePanel"],
   "host_permissions": ["https://bar10-lsat-coach.vercel.app/*", "http://localhost:8787/*"],
   "optional_host_permissions": ["https://*/*"],
